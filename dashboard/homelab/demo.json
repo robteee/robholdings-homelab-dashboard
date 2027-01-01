@@ -3,7 +3,7 @@
   "mode": "demo",
   "observed_at": "2026-01-01T12:06:00+00:00",
   "interval_seconds": 15,
-  "host_label": "Example Windows host",
+  "host_label": "BobbyOS \u00b7 example",
   "collector_error": null,
   "system": {
     "cpu_percent": 24,

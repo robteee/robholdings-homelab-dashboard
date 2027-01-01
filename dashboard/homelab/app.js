@@ -60,6 +60,152 @@ function renderTelemetry(){
   $("telemetry-dot").className="dot "+(!demo&&!stale()&&data.observed_at&&!data.collector_error?"good":"warn");
   $("telemetry-state").textContent=demo?"Synthetic example":stale()?"Stale · last known":!data.observed_at?"Waiting for data":data.collector_error?"Collector limited":"Observed "+time(data.observed_at);
 }
+// Command-center visualization. Edges are inventory relationships, not observed
+// routes or packets; only a successful explicit service check enables a pulse.
+let overviewMode="command", selectedCommandNode="host", commandNodes=[], commandFrame=null;
+let commandGeometry=null, commandLastPaint=0, commandMarkup={network:"",services:""};
+const commandFallback=["Jellyfin","Caddy","Minecraft","Sunshine","Tailscale","Docker","qBittorrent"];
+const nodeGlyphs={"Jellyfin":"▶","Caddy":"⇄","Minecraft":"▦","Sunshine":"◉","Tailscale":"⌘","Docker":"▤","qBittorrent":"↓"};
+const nodeStatusText=state=>labels[state]||state;
+const commandHostStatus=()=>demo?"preview":stale()?"stale":data.observed_at&&!data.collector_error?"healthy":"unavailable";
+function commandInventory(){
+  const n=data.network||{},i=n.inventory||{},s=data.system||{},g=s.gpu||{},m=s.memory||{};
+  const net=[
+    {id:"isp",glyph:"◎",name:"Internet / ISP",subtitle:i.isp||"Not documented",state:"Inventory",details:[["Provider",i.isp],["WAN address class",i.wan_address_type],["CGNAT",i.cgnat]],description:"Documented provider and WAN characteristics. No external reachability check.",link:"#network"},
+    {id:"gateway",glyph:"↕",name:"Building gateway",subtitle:i.access_equipment||"Not documented",state:"Inventory",details:[["Access equipment",i.access_equipment]],description:"Inventory only. Gateway health and counters are not measured.",link:"#network"},
+    {id:"router",glyph:"⌘",name:"Router",subtitle:i.router_model||"Not documented",state:"Inventory",details:[["Model",i.router_model],["Revision",i.router_revision],["Firmware",i.router_firmware],["Telemetry source",i.router_telemetry]],description:"Documented router. HomeLab does not assume access to router telemetry.",link:"#network"}
+  ];
+  const host={id:"host",name:data.host_label||"Windows host",state:commandHostStatus(),description:demo?"Example readings shown for layout review. Not actual BobbyOS observations.":"Read-only collector readings from the Windows host. No remote reachability implied.",details:[["CPU",percent(s.cpu_percent)],["RAM",percent(pct(m.used_bytes,m.total_bytes))],["GPU",percent(g.utilization)],["GPU temperature",num(g.temperature_c)?round(g.temperature_c)+"°C":"—"],["VRAM",percent(pct(g.used_mib,g.total_mib))],["Uptime",readableUptime(s.uptime_seconds)],["Observation",demo?"Synthetic fixture":time(data.observed_at)]],link:"#setup"};
+  const svc=(data.services?.length?data.services:commandFallback.map(name=>({name,status:"unconfigured",method:"No endpoint",scope:"Local"}))).map((item,idx)=>({
+    id:"service-"+idx,glyph:nodeGlyphs[item.name]||"▤",name:item.name,subtitle:nodeStatusText(serviceState(item)),state:serviceState(item),details:[["Check",item.method||"No endpoint"],["Scope",item.scope||"Local"],["Latency",num(item.latency_ms)?item.latency_ms+" ms":"—"],["Last observation",demo?(item.checked_at?"Example":"—"):time(item.checked_at)]],
+    description:item.status==="unconfigured"?"No read-only check is configured. Confirm an appropriate local endpoint before enabling monitoring.":item.method==="TCP connect"?"TCP checks indicate socket reachability, not full application health. Remote reachability is not measured.":"A configured local check attempts a read-only response. Remote reachability is not measured.",link:"#services"
+  }));
+  return {net,host,svc};
+}
+function commandNodeMarkup(node){
+  const safeClass=["healthy","unreachable","unconfigured","unavailable","stale"].includes(node.state)?node.state:"unconfigured";
+  return '<button type="button" id="cmd-node-'+node.id+'" data-command-node="'+node.id+'" aria-pressed="false" class="command-node '+safeClass+'"><span class="node-glyph" aria-hidden="true">'+esc(node.glyph)+'</span><span class="node-copy"><strong>'+esc(node.name)+'</strong><small>'+esc(node.subtitle)+'</small></span><span class="node-indicator" aria-hidden="true"></span></button>';
+}
+function selectCommandNode(id){
+  if(!commandNodes.some(node=>node.id===id))id="host";
+  selectedCommandNode=id;
+  const node=commandNodes.find(n=>n.id===id);
+  if(!node)return;
+  commandNodes.forEach(n=>$(n.id==="host"?"command-host-node":"cmd-node-"+n.id)?.setAttribute("aria-pressed",String(n.id===id)));
+  const linkText=node.link==="#network"?"Network details →":node.link==="#services"?"Service checks →":"Setup checklist →";
+  $("command-inspector-content").innerHTML=pill(node.state)+'<h3 class="inspector-title">'+esc(node.name)+'</h3><p class="inspector-sub">'+esc(node.description)+'</p><dl class="inspector-details">'+details(node.details)+'</dl><a class="text-link" href="'+node.link+'">'+linkText+'</a>';
+  refreshCommandMap();
+}
+function renderCommand(){
+  const {net,host,svc}=commandInventory(),n=data.network||{},s=data.system||{},g=s.gpu||{},m=s.memory||{};
+  commandNodes=[...net,host,...svc];
+  const healthy=svc.filter(x=>x.state==="healthy").length,unreachable=svc.filter(x=>x.state==="unreachable").length,unknown=svc.length-healthy-unreachable;
+  $("command-led").className="status-led "+host.state;
+  $("command-status").textContent=demo?"Synthetic preview":host.state==="healthy"?"Collector connected":host.state==="stale"?"Last known readings":"Collector unavailable";
+  $("command-service-count").textContent=healthy+" healthy / "+svc.length+" listed";
+  $("command-nic").textContent=n.interface||"Not selected";
+  $("command-uptime").textContent=readableUptime(s.uptime_seconds);
+  $("command-map-mode").textContent=demo?"Example topology":stale()?"Stale inventory":"Local inventory";
+  $("command-host-label").textContent=host.name;
+  $("command-host-node").setAttribute("data-state",host.state);
+  $("command-host-status").textContent=demo?"Synthetic host telemetry":host.state==="healthy"?"Observed telemetry":host.state==="stale"?"Stale observations":"Waiting for readings";
+  $("command-link-label").textContent=n.interface?n.interface+" · "+mbps(n.rx_mbps)+" RX": "Physical interface · not selected";
+  const networkMarkup=net.map(commandNodeMarkup).join(""), serviceMarkup=svc.map(commandNodeMarkup).join("");
+  if(commandMarkup.network!==networkMarkup){$("command-network-nodes").innerHTML=networkMarkup;commandMarkup.network=networkMarkup;}
+  if(commandMarkup.services!==serviceMarkup){$("command-service-nodes").innerHTML=serviceMarkup;commandMarkup.services=serviceMarkup;}
+  selectCommandNode(selectedCommandNode);
+  const total=svc.length||1;
+  $("command-health").innerHTML='<div class="health-bar" role="img" aria-label="'+healthy+' healthy, '+unreachable+' unreachable, '+unknown+' unknown">'+[["healthy",healthy],["unreachable",unreachable],["unknown",unknown]].filter(([k,v])=>v>0).map(([k,v])=>'<span class="'+k+'" style="width:'+(v/total*100)+'%"></span>').join("")+'</div><div class="health-key"><span><strong>'+healthy+'</strong> healthy</span><span><strong>'+unreachable+'</strong> failed</span><span><strong>'+unknown+'</strong> unknown</span></div>';
+  const hist=(data.history||[]).slice(-32), memory=pct(m.used_bytes,m.total_bytes);
+  const trend=(name,key,value,color,caption)=>{
+    const hasReadings=hist.some(h=>validPercent(h[key]));
+    const bars=hasReadings?'<div class="mini-bars" role="img" aria-label="'+esc(name)+' recent utilization, 0 to 100 percent">'+hist.map(h=>'<span class="'+(validPercent(h[key])?"":"missing")+'" style="--h:'+(validPercent(h[key])?Math.max(2,h[key]):0)+'%;--bar-color:'+color+'"></span>').join("")+'</div>':empty("No history");
+    return '<div class="performance-cell"><div class="metric-name">'+name+'</div><div class="performance-value"><strong>'+esc(percent(value))+'</strong><small>'+esc(stale()?"Stale":demo?"Example":validPercent(value)?"Observed":"Unavailable")+'</small></div>'+bars+'<p class="mini-caption">'+esc(caption)+'</p></div>';
+  };
+  $("command-performance").innerHTML=trend("CPU","cpu",s.cpu_percent,"#17d9c9",s.cpu_name||"Processor utilization")+trend("RAM","ram",memory,"#62a9fa",num(m.total_bytes)?bytes(m.used_bytes)+" / "+bytes(m.total_bytes):"Memory unavailable")+trend("GPU","gpu",g.utilization,"#b8a2fb",g.name||"Graphics utilization");
+  $("command-samples").textContent=hist.length+" readings"+(demo?" · example":"");
+  const vol=s.volumes||[],totalBytes=vol.reduce((a,v)=>a+(num(v.total_bytes)?v.total_bytes:0),0),free=vol.reduce((a,v)=>a+(num(v.free_bytes)?v.free_bytes:0),0),used=pct(totalBytes-free,totalBytes);
+  $("command-storage").innerHTML='<span>Fixed volumes</span><strong>'+esc(totalBytes?bytes(free)+" free / "+bytes(totalBytes):"Unavailable")+'</strong><div class="storage-meter"><span style="width:'+(validPercent(used)?used:0)+'%"></span></div><a href="#overview" class="text-link" id="command-storage-link">Capacity →</a>';
+  const recent=(data.events||[]).slice(0,3);
+  $("command-activity").innerHTML=data.event_error?empty(data.event_error):recent.length?recent.map(e=>'<div class="event"><span class="dot '+(e.after==="healthy"?"good":"warn")+'"></span><div><strong>'+esc(e.service)+'</strong><small>'+esc(labels[e.before]||e.before)+' → '+esc(labels[e.after]||e.after)+'</small></div><time>'+esc(demo?"Example":dateTime(e.at))+'</time></div>').join(""):empty("No recorded status changes yet.");
+  $("command-storage-link")?.addEventListener("click",event=>{event.preventDefault();setOverviewMode("compact");$("disks").scrollIntoView?.({block:"nearest"});});
+}
+function setOverviewMode(mode){
+  overviewMode=mode==="compact"?"compact":"command";
+  const isCommand=overviewMode==="command";
+  $("command-layout").hidden=!isCommand;
+  $("compact-layout").hidden=isCommand;
+  $("command-mode").setAttribute("aria-pressed",String(isCommand));
+  $("compact-mode").setAttribute("aria-pressed",String(!isCommand));
+  $("overview-title").textContent=isCommand?"Command center":"System overview";
+  if(isCommand)refreshCommandMap();else stopCommandMap();
+}
+function stopCommandMap(){
+  if(commandFrame!==null&&window.cancelAnimationFrame)window.cancelAnimationFrame(commandFrame);
+  commandFrame=null;commandGeometry=null;
+}
+function mapVisible(){
+  return !document.hidden&&overviewMode==="command"&&!$("view-overview").hidden;
+}
+function refreshCommandMap(){
+  stopCommandMap();
+  const canvas=$("command-wires"), stage=$("command-map");
+  if(!window.requestAnimationFrame||!canvas?.getContext||!stage?.getBoundingClientRect||!mapVisible())return;
+  commandFrame=window.requestAnimationFrame(timestamp=>{
+    commandFrame=null;if(!mapVisible())return;
+    const rect=stage.getBoundingClientRect(),style=window.getComputedStyle?.(canvas);
+    if(rect.width<1||rect.height<1||style?.display==="none")return;
+    const ctx=canvas.getContext("2d");if(!ctx)return;
+    const ratio=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.max(1,Math.round(rect.width*ratio));canvas.height=Math.max(1,Math.round(rect.height*ratio));
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    const position=(id,side)=>{
+      const e=$(id);if(!e)return null;
+      const r=e.getBoundingClientRect();
+      return {x:(side==="left"?r.left:side==="right"?r.right:(r.left+r.right)/2)-rect.left,y:(side==="top"?r.top:side==="bottom"?r.bottom:(r.top+r.bottom)/2)-rect.top};
+    };
+    const edge=(from,sideFrom,to,sideTo,state,selected)=>{
+      const a=position(from,sideFrom),b=position(to,sideTo);if(!a||!b)return null;
+      const vertical=sideFrom==="bottom";
+      const p1=vertical?{x:a.x,y:(a.y+b.y)/2}:{x:(a.x+b.x)/2,y:a.y};
+      const p2=vertical?{x:b.x,y:(a.y+b.y)/2}:{x:(a.x+b.x)/2,y:b.y};
+      return {a,b,p1,p2,state,selected};
+    };
+    const edges=[
+      edge("cmd-node-isp","bottom","cmd-node-gateway","top","inventory",selectedCommandNode==="isp"||selectedCommandNode==="gateway"),
+      edge("cmd-node-gateway","bottom","cmd-node-router","top","inventory",selectedCommandNode==="gateway"||selectedCommandNode==="router"),
+      edge("cmd-node-router","right","command-host-core","left","inventory",selectedCommandNode==="router")
+    ].concat(commandNodes.filter(x=>x.id.startsWith("service-")).map(node=>edge("command-host-core","right","cmd-node-"+node.id,"left",node.state,selectedCommandNode===node.id)));
+    commandGeometry={ctx,width:rect.width,height:rect.height,edges:edges.filter(Boolean)};
+    commandLastPaint=0;drawCommandConnections(timestamp);
+  });
+}
+function drawCommandConnections(timestamp){
+  commandFrame=null;
+  if(!mapVisible()||!commandGeometry)return;
+  const {ctx,width,height,edges}=commandGeometry;
+  const reduce=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const animated=!reduce&&edges.some(e=>e.state==="healthy");
+  if(!animated||timestamp-commandLastPaint>=80||!commandLastPaint){
+    commandLastPaint=timestamp;ctx.clearRect(0,0,width,height);
+    for(const [index,e] of edges.entries()){
+      const healthy=e.state==="healthy",failed=e.state==="unreachable";
+      ctx.beginPath();ctx.moveTo(e.a.x,e.a.y);ctx.bezierCurveTo(e.p1.x,e.p1.y,e.p2.x,e.p2.y,e.b.x,e.b.y);
+      ctx.setLineDash(healthy?[]:[5,7]);
+      ctx.strokeStyle=healthy?"#27bcae":failed?"#b96b6b":e.selected?"#477e83":"#36565e";
+      ctx.lineWidth=e.selected?2.0:1.1;ctx.stroke();
+      ctx.setLineDash([]);
+      if(healthy&&animated){
+        const t=((timestamp/2800+index*.16)%1+1)%1,u=1-t;
+        const x=u*u*u*e.a.x+3*u*u*t*e.p1.x+3*u*t*t*e.p2.x+t*t*t*e.b.x;
+        const y=u*u*u*e.a.y+3*u*u*t*e.p1.y+3*u*t*t*e.p2.y+t*t*t*e.b.y;
+        ctx.beginPath();ctx.arc(x,y,e.selected?3.2:2.2,0,Math.PI*2);ctx.fillStyle="#7ff5db";ctx.shadowBlur=9;ctx.shadowColor="#21e5bf";ctx.fill();ctx.shadowBlur=0;
+      }
+    }
+  }
+  if(animated&&window.requestAnimationFrame)commandFrame=window.requestAnimationFrame(drawCommandConnections);
+}
+
 function renderOverview(){
   const s=data.system||{}, m=s.memory||{}, g=s.gpu||{}, vol=s.volumes||[], mp=pct(m.used_bytes,m.total_bytes);
   const temp=num(g.temperature_c)?round(g.temperature_c)+"°C · ":"";
@@ -175,7 +321,7 @@ function renderSetup(){
   }).join("")+'</section>').join("");
   $("setup-progress").textContent=demo?"Preview only · verify live":liveTasks.filter(t=>t.status==="Ready").length+" / 5 live checks ready";
 }
-function render(){renderStatus();renderTelemetry();renderOverview();renderServices();renderNetwork();renderTraffic();renderEvents();renderSetup();}
+function render(){renderStatus();renderTelemetry();renderCommand();renderOverview();renderServices();renderNetwork();renderTraffic();renderEvents();renderSetup();}
 async function initGlobe(){
   if(globe)return;
   if(!window.d3||!window.topojson){$("globe").innerHTML=empty("Globe assets unavailable.");return;}
@@ -212,6 +358,7 @@ function route(){
   $("crumb").textContent=viewNames[name];
   $("mode-link").href=(demo?location.pathname:location.pathname+"?demo=1")+"#"+name;
   if(name==="traffic")initGlobe();
+  if(name==="overview"&&overviewMode==="command")refreshCommandMap();else stopCommandMap();
 }
 async function refresh(){
   if(refreshing)return;
@@ -230,6 +377,17 @@ async function refresh(){
 $("year").textContent=new Date().getFullYear();
 if(embedded)document.querySelector(".setup-help a").href="#overview";
 $("refresh").addEventListener("click",refresh);
+$("command-mode").addEventListener("click",()=>setOverviewMode("command"));
+$("compact-mode").addEventListener("click",()=>setOverviewMode("compact"));
+$("command-host-node").addEventListener("click",()=>selectCommandNode("host"));
+["command-network-nodes","command-service-nodes"].forEach(id=>$(id).addEventListener("click",event=>{
+  const node=event.target.closest("[data-command-node]");if(node)selectCommandNode(node.dataset.commandNode);
+}));
+window.addEventListener("resize",refreshCommandMap);
+document.addEventListener?.("visibilitychange",()=>document.hidden?stopCommandMap():refreshCommandMap());
+window.matchMedia?.("(prefers-reduced-motion: reduce)").addEventListener?.("change",refreshCommandMap);
+if(window.ResizeObserver){const mapObserver=new ResizeObserver(refreshCommandMap);mapObserver.observe($("command-map"));}
+
 $("telemetry-toggle").addEventListener("click",()=>{
   const hidden=!$("telemetry-content").hidden;
   $("telemetry-content").hidden=hidden;
@@ -241,4 +399,4 @@ $("service-filter").addEventListener("change",renderServices);
   $("setup-jump-"+key).addEventListener("click",()=>$("setup-group-"+index)?.scrollIntoView({block:"start"}));
 });
 window.addEventListener("hashchange",route);
-render();route();refresh();
+setOverviewMode('command');render();route();refresh();

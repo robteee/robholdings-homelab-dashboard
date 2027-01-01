@@ -13,6 +13,7 @@ For development or another platform, `python homelab-runtime/server.py --demo --
 ## What is implemented
 
 - A branded, responsive overview, services, network inventory, traffic globe, activity and setup views, with canonical HomeLab assets from `robholdings-brand`.
+- Command center is the default overview: a data-bound network / host / services diagram, selectable node inspector, service-health distribution, recent performance and activity, and an explicit disconnected local AI status. A Compact switch keeps the original metric panels accessible. The dark technical grid and concentric host rings are original styling; animated connection markers indicate healthy local checks, not packet movement. Pulses stop off-view or on hidden tabs and respect reduced-motion settings.
 - Persistent, collapsible instrumentation strip across every view: utilization rings for CPU/RAM/GPU/VRAM, GPU temperature, host network rates and uptime. Uptime comes from the Windows OS boot timestamp; missing values remain unavailable.
 - Actionable Setup checklist grouped by first run, service endpoints, network inventory and later integrations. Each task states what to confirm, where to find it, which local config field is relevant, and the current observation or inventory status. Preview statuses are examples, not verified completion.
 - One cached read-only observation every 15 seconds by default: Windows CPU and RAM, fixed-volume capacity, NVIDIA GPU utilization, temperature and VRAM (when `nvidia-smi` is available), and receive/transmit rate from one physical adapter. If more than one active adapter exists, choose by name in the local config. No sum of physical and tunnel traffic.
@@ -50,7 +51,7 @@ Example checks (illustrative ports only; confirm on the actual machine before en
 
 ## UI roadmap
 
-The current draft adds compact circular telemetry gauges and one persistent instrumentation strip. Next, after actual Windows measurements are verified, explore a distinct immersive command-center view for device/service relationships, compact versus immersive layouts, and data-driven motion. Do not invent live activity, loaded AI models, or connections. Keep the existing accessible, practical overview as the default; respect reduced motion.
+The command-center pass builds an immersive but original visual hierarchy using verified observations (or clearly synthetic preview data), an interactive inventory map, compact mode, and a persistent telemetry strip. The map shows relationships rather than verified routes or packets. Mobile retains readable selectable nodes and hides the decorative connection canvas when stacked vertically. No AI models or agent activity are simulated in live mode. Once native telemetry and endpoints are verified, extend the map with real adapters, optional documented topology, source-labeled network/security events and local-model status. Respect reduced motion and keep the compact view for everyday monitoring.
 
 ## Next milestone
 

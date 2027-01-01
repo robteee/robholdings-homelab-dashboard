@@ -39,13 +39,53 @@
   <main id="main" tabindex="-1">
     <div id="notice" class="notice" role="status" hidden></div>
     <section class="view" id="view-overview">
-      <div class="page-head"><div><p class="eyebrow">Infrastructure</p><h1>System overview</h1><p id="host-line" class="subtle">Windows host · waiting for telemetry</p></div><div class="last"><span>Last observation</span><strong id="last-seen">—</strong></div></div>
+      <div class="page-head command-heading"><div><h1 id="overview-title">Command center</h1><p id="host-line" class="subtle">Windows host · waiting for telemetry</p></div><div class="heading-actions"><div class="last"><span>Last observation</span><strong id="last-seen">—</strong></div><div class="view-switch" role="group" aria-label="Overview layout"><button type="button" id="command-mode" aria-pressed="true">Command center</button><button type="button" id="compact-mode" aria-pressed="false">Compact</button></div></div></div>
+      <div id="command-layout">
+        <div class="operations-band">
+          <div><span class="status-led" id="command-led"></span><div><small>COLLECTOR</small><strong id="command-status">Waiting for observations</strong></div></div>
+          <div><small>LOCAL SERVICE CHECKS</small><strong id="command-service-count">—</strong></div>
+          <div><small>PHYSICAL NIC</small><strong id="command-nic">Unselected</strong></div>
+          <div><small>UPTIME</small><strong id="command-uptime">—</strong></div>
+        </div>
+        <div class="command-console">
+          <section class="command-board">
+            <div class="board-heading"><div><h2>Infrastructure map</h2><p>Select a node to inspect its observed status.</p></div><span class="map-mode" id="command-map-mode">Inventory view</span></div>
+            <div class="map-stage" id="command-map">
+              <canvas id="command-wires" aria-hidden="true"></canvas>
+              <div class="map-column map-network"><h3>Network path</h3><div id="command-network-nodes" class="map-nodes"></div></div>
+              <div class="map-column map-host"><h3>Monitoring host</h3>
+                <button type="button" id="command-host-node" class="host-node" aria-pressed="true">
+                  <div id="command-host-core" class="core-visual" aria-hidden="true">
+                    <span class="core-orbit orbit-outer"></span><span class="core-orbit orbit-inner"></span><span class="core-axis"></span>
+                    <span class="core-server"><span></span><span></span><span></span></span>
+                  </div>
+                  <strong id="command-host-label">Windows host</strong><span id="command-host-status" class="node-status">Waiting for data</span>
+                </button>
+                <div class="host-link-label" id="command-link-label">Physical interface · not selected</div>
+              </div>
+              <div class="map-column map-services"><h3>Local services</h3><div id="command-service-nodes" class="map-nodes"></div></div>
+            </div>
+            <div class="map-footer"><span><i class="map-key healthy"></i> Healthy check</span><span><i class="map-key unreachable"></i> Unreachable</span><span><i class="map-key unconfigured"></i> Inventory / unknown</span><span id="command-map-note">Connections are inventory relationships; pulses represent healthy checks, not packet flow.</span></div>
+          </section>
+          <aside class="command-inspector">
+            <section class="inspector-panel"><div class="inspector-heading"><span>Node inspector</span><span class="inspector-dot"></span></div><div id="command-inspector-content"></div></section>
+            <section class="inspector-panel health-panel"><h2>Service health</h2><div id="command-health"></div><a href="#services" class="text-link">Inspect service checks →</a></section>
+            <section class="inspector-panel ai-panel"><div class="inspector-heading"><h2>Local AI</h2><span class="pill muted">Not connected</span></div><p>Model runtime, loaded models and inference telemetry require a verified local AI adapter.</p><a href="#setup" class="text-link">View setup requirements →</a></section>
+          </aside>
+        </div>
+        <div class="command-lower">
+          <section class="command-performance"><div class="board-heading"><div><h2>Performance</h2><p>Recent host observations</p></div><span id="command-samples" class="map-mode">—</span></div><div id="command-performance" class="performance-grid"></div><div id="command-storage" class="storage-line"></div></section>
+          <section class="command-activity"><div class="board-heading"><div><h2>Recent activity</h2><p>Recorded service status transitions</p></div><a href="#activity" class="text-link">View all →</a></div><div id="command-activity"></div></section>
+        </div>
+      </div>
+      <div id="compact-layout" hidden>
       <div class="metrics" id="metrics"></div>
       <div class="overview-grid">
         <section class="panel"><div class="panel-head"><div><h2>Host utilization</h2><p>Recent readings · CPU / memory / GPU</p></div><span class="legend"><i class="swatch cpu"></i>CPU <i class="swatch memory"></i>RAM <i class="swatch gpu"></i>GPU</span></div><div id="history-chart" class="history-chart"></div></section>
         <section class="panel"><div class="panel-head"><div><h2>Storage</h2><p>Mounted fixed volumes</p></div><span id="volume-count" class="pill muted">—</span></div><div id="disks"></div><p class="footnote">Capacity only · not drive health or backup status.</p></section>
         <section class="panel"><div class="panel-head"><div><h2>Service health</h2><p>Local checks from the collector</p></div><a href="#services" class="text-link">All services →</a></div><div id="service-summary"></div></section>
         <section class="panel"><div class="panel-head"><div><h2>Network throughput</h2><p id="interface-label">Physical interface · unconfigured</p></div><a href="#network" class="text-link">Network →</a></div><div class="network-stat"><div><span>Download</span><strong id="rx">—</strong></div><div><span>Upload</span><strong id="tx">—</strong></div></div><p class="footnote">Host interface rate, not a speed test or router-wide traffic.</p></section>
+      </div>
       </div>
     </section>
     <section class="view" id="view-services" hidden>
