@@ -26,7 +26,7 @@ The filled questionnaire lives here as project context. The upstream questionnai
 | 8 | GPU for local AI | RTX 5080 is documented. Installed VRAM and whether Rob wants local AI remain unconfirmed. |
 | 9 | Software already running | Jellyfin, Minecraft Java, Caddy, Playit, Tailscale, PIA, qBittorrent, and custom DNS are documented. Running state, endpoints, and versions need read-only verification. Jellyfin 12.4 was reported. Docker, n8n, Kuma, Grafana, Loki, and Glances are unconfirmed. |
 | 10 | Dashboard host | Start with a loopback preview of this checkout. Production host and access scope remain open. |
-| 11 | Phone access | Preference and platform unknown. A private browser is sufficient if phone access is requested and approved. |
+| 11 | Phone access | Responsive iPhone Safari and laptop browser access over private Tailscale are requested; see HOMELAB.md for acceptance gates. |
 | 12 | First priority | Browser-verified sample preview, followed by low-overhead Windows metrics, then selected service availability and latency. |
 | 13 | One step at a time | Yes for manual steps when the result determines the next step. Use small, testable milestones. |
 | 14 | Complete copy-paste files or blocks | No preference established. The current request is for direct editing of the plan in the workspace. |
@@ -42,7 +42,7 @@ The filled questionnaire lives here as project context. The upstream questionnai
 - Preserve the same-origin boundary from the reference architecture. Keep credentials and upstream administrative endpoints server-side, bind the preview to loopback, and review authentication and binding before expanding access. Check files and screenshots for secrets, private addresses, hostnames, usernames, and location details before sharing. Prefer sanitized examples and sample screenshots.
 - Use deterministic status rules. Model unavailable and stale readings explicitly. Base outage reasoning on confirmed dependencies, ordered observations, and measurement vantage points. Mark causes uncertain when observations cannot identify the failing link. Treat the upstream 30-day outage log as a reference pending a retention decision.
 - If AI reporting is later requested, use timestamped verified facts and device descriptions, validate strict JSON with a diagnosis, up to two causes, read-only checks, suggestion, and a proposed fix with risk, and keep status independent of model output. Record system-specific rules when outputs fail and compare small local models on identical inputs before choosing one. Proposed fixes require human review and stay outside automated checks.
-- Defer phone deployment until requested. Consider the documented Tailscale path only after confirming approved access and routing. Retain the upstream principle of private access without publishing monitoring endpoints.
+- Mobile access is requested for v0.1 validation. Evaluate the private Tailscale path only after confirming access policy and routing; retain loopback binding and avoid public exposure. Retain the upstream principle of private access without publishing monitoring endpoints.
 
 ## Repository map
 
@@ -107,7 +107,7 @@ The filled questionnaire lives here as project context. The upstream questionnai
 ## Information to confirm
 
 - Which view should be the default theme, and which cards should remain visible on the first live home page? Preview can proceed with the existing default.
-- Is the desired deployment loopback only, private LAN, or Tailscale? Which devices and people need access?
+- Confirm approved tailnet users/devices and private HTTPS access from iPhone and laptop. Keep loopback as the default until verified.
 - Which Windows volumes and interfaces should be shown? Should physical NIC, Tailscale and PIA throughput be listed separately?
 - Which services are currently running, and what are their approved local endpoint/port and acceptable read-only status check? Which Caddy routes are in scope?
 - Which services need an independent external check, through which access path, and from what approved vantage point?
@@ -123,6 +123,14 @@ Share identifiers and secrets through ignored local configuration when required.
 - [ ] **3. Add service checks.** Verify endpoints individually. Establish local Jellyfin, Minecraft and Caddy health and latency. Add remote reachability only where an independent approved check is possible. Retest affected views and navigation.
 - [ ] **4. Investigate network visibility.** Confirm router firmware and documented read-only interfaces. Model the confirmed topology. Review any discovery scope in advance.
 - [ ] **5. Add history and alerts.** Agree retention and failure thresholds. Verify transitions, collector restart, bounded storage and alert delivery before adding integrations.
+
+## v0.1 additional acceptance gates (January 1, 2027)
+
+- [ ] Verify portrait card stacking, readable telemetry, touch controls, charts and topology on iPhone Safari; desktop/laptop browsers remain supported.
+- [ ] Verify private Tailscale access from authorized phone and laptop, including cellular, after security review; no public exposure.
+- [ ] Future HomeLab traffic/spam and crawler analytics: use verified telemetry and authorized logs with clear provenance and retention. No separate dashboards/products.
+
+See [HOMELAB.md](HOMELAB.md) for implementation status and exact release requirements.
 
 ## Progress at audit close
 
