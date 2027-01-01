@@ -1,0 +1,24 @@
+{
+  "host_label": "Windows host",
+  "sample_interval_seconds": 15,
+  "network_interface": null,
+  "network": {
+    "isp": null,
+    "access_equipment": null,
+    "router_model": null,
+    "router_firmware": null,
+    "cgnat": null,
+    "wan_address_type": null,
+    "tailscale": null,
+    "vpn": null,
+    "tunnel": null
+  },
+  "services": [
+    {"name":"Jellyfin","check":null},
+    {"name":"Caddy","check":null},
+    {"name":"Minecraft","check":null},
+    {"name":"Sunshine","check":null},
+    {"name":"Tailscale","check":null},
+    {"name":"Docker","check":null}
+  ]
+}

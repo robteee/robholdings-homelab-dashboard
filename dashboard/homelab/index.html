@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="HomeLab — private infrastructure monitoring by RobHoldings.">
+<title>HomeLab · Infrastructure monitoring</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/footer.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="../js/lib/d3.v7.min.js"></script>
+<script defer src="../js/lib/topojson-client.min.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidebar">
+  <a href="#overview" class="brand" aria-label="HomeLab overview"><img src="assets/icon.svg" alt=""><span class="brand-text"><strong>home<span>lab</span></strong><small>A RobHoldings project</small></span></a>
+  <nav aria-label="Main navigation">
+    <a href="#overview" data-view="overview"><span class="nav-icon">▦</span> Overview</a>
+    <a href="#services" data-view="services"><span class="nav-icon">▤</span> Services</a>
+    <a href="#network" data-view="network"><span class="nav-icon">⌘</span> Network</a>
+    <a href="#traffic" data-view="traffic"><span class="nav-icon">◎</span> Traffic</a>
+    <a href="#activity" data-view="activity"><span class="nav-icon">≡</span> Activity</a>
+    <a href="#setup" data-view="setup"><span class="nav-icon">⚙</span> Setup</a>
+  </nav>
+  <div class="side-bottom"><span class="dot" id="side-dot"></span><span id="side-status">Connecting</span><small>v0.1.0</small></div>
+</aside>
+<div class="workspace">
+  <header class="topbar">
+    <div class="crumb"><span>HomeLab</span><span aria-hidden="true">/</span><strong id="crumb">Overview</strong></div>
+    <div class="top-actions"><span id="mode" class="pill muted">Connecting</span><button id="refresh" type="button" class="btn">↻ <span>Refresh</span></button><a id="mode-link" class="btn" href="?demo=1#overview">Preview</a></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div id="notice" class="notice" role="status" hidden></div>
+    <section class="view" id="view-overview">
+      <div class="page-head"><div><p class="eyebrow">Infrastructure</p><h1>System overview</h1><p id="host-line" class="subtle">Windows host · waiting for telemetry</p></div><div class="last"><span>Last observation</span><strong id="last-seen">—</strong></div></div>
+      <div class="metrics" id="metrics"></div>
+      <div class="overview-grid">
+        <section class="panel"><div class="panel-head"><div><h2>Host utilization</h2><p>Recent readings · CPU / memory / GPU</p></div><span class="legend"><i class="swatch cpu"></i>CPU <i class="swatch memory"></i>RAM <i class="swatch gpu"></i>GPU</span></div><div id="history-chart" class="history-chart"></div></section>
+        <section class="panel"><div class="panel-head"><div><h2>Storage</h2><p>Mounted fixed volumes</p></div><span id="volume-count" class="pill muted">—</span></div><div id="disks"></div><p class="footnote">Capacity only · not drive health or backup status.</p></section>
+        <section class="panel"><div class="panel-head"><div><h2>Service health</h2><p>Local checks from the collector</p></div><a href="#services" class="text-link">All services →</a></div><div id="service-summary"></div></section>
+        <section class="panel"><div class="panel-head"><div><h2>Network throughput</h2><p id="interface-label">Physical interface · unconfigured</p></div><a href="#network" class="text-link">Network →</a></div><div class="network-stat"><div><span>Download</span><strong id="rx">—</strong></div><div><span>Upload</span><strong id="tx">—</strong></div></div><p class="footnote">Host interface rate, not a speed test or router-wide traffic.</p></section>
+      </div>
+    </section>
+    <section class="view" id="view-services" hidden>
+      <div class="page-head"><div><h1>Services</h1><p class="subtle">Read-only local health checks. Remote access is measured separately.</p></div></div>
+      <div class="panel"><div class="panel-head"><h2>Service inventory</h2><label class="filter">Filter <select id="service-filter"><option value="all">All</option><option value="healthy">Healthy</option><option value="unreachable">Unreachable</option><option value="unconfigured">Unconfigured</option><option value="unavailable">Unavailable</option></select></label></div><div id="service-table"></div></div>
+    </section>
+    <section class="view" id="view-network" hidden>
+      <div class="page-head"><div><h1>Network</h1><p class="subtle">Topology inventory and host interface counters.</p></div></div>
+      <div class="panel"><div class="panel-head"><div><h2>Connection path</h2><p>Documented topology · no inference of outage cause</p></div></div><div id="topology" class="topology"></div></div>
+      <div class="overview-grid"><section class="panel"><div class="panel-head"><h2>Network details</h2></div><dl class="details" id="network-details"></dl></section><section class="panel"><div class="panel-head"><h2>Remote access</h2></div><div id="remote-details"></div><p class="footnote">A local check cannot confirm reachability through CGNAT, VPN or a tunnel.</p></section></div>
+    </section>
+    <section class="view" id="view-traffic" hidden>
+      <div class="page-head"><div><h1>Traffic map</h1><p class="subtle">Source-labeled security observations. DNS requests are not blocked attacks.</p></div></div>
+      <div class="traffic-grid"><section class="panel globe-panel"><div class="panel-head"><div><h2>Global observations</h2><p id="traffic-source">No event source configured</p></div><button class="btn" id="globe-reset" type="button">Reset view</button></div><div id="globe" class="globe" aria-label="Interactive globe of example or configured security observations"></div><div class="map-controls"><button class="btn" id="globe-left" type="button" aria-label="Rotate globe west">←</button><span>Drag to rotate</span><button class="btn" id="globe-right" type="button" aria-label="Rotate globe east">→</button></div><p class="footnote" id="map-note">No live firewall or DNS adapter is connected.</p></section><section class="panel"><div class="panel-head"><h2>Observations</h2><span id="traffic-count" class="pill muted">—</span></div><div id="traffic-list"></div></section></div>
+    </section>
+    <section class="view" id="view-activity" hidden>
+      <div class="page-head"><div><h1>Activity</h1><p class="subtle">Recorded service-status transitions. No predicted outages.</p></div></div>
+      <section class="panel"><div class="panel-head"><h2>Recent events</h2><span class="pill muted">Up to 30 days</span></div><div id="events"></div></section>
+    </section>
+    <section class="view" id="view-setup" hidden>
+      <div class="page-head"><div><h1>Setup</h1><p class="subtle">Complete the private configuration on the monitoring host.</p></div></div>
+      <section class="panel"><div class="panel-head"><h2>Configuration checklist</h2></div><div id="setup-items"></div></section>
+      <section class="panel setup-help"><h2>Configuration file</h2><p>Copy <code>homelab-runtime/config.example.json</code> to <code>homelab-runtime/local/config.json</code>, fill in only confirmed details, then restart HomeLab. The local folder is ignored by Git and never served to the browser.</p><p>Run <code>Start HomeLab.cmd</code> on Windows or see <code>HOMELAB.md</code>. The server binds to localhost; no changes to your router, DNS, VPN or existing services are necessary.</p><p><a href="?demo=1#overview" class="text-link">Open synthetic preview →</a></p></section>
+    </section>
+  </main>
+  <footer class="rh-footer"><div class="rh-footer__inner"><p>© <span id="year">2027</span> Rob Holdings</p><div class="rh-footer__links"><a href="https://www.robholdings.com/">A RobHoldings project</a><a href="https://github.com/Playback71/homelab-dashboard-starter-kit" target="_blank" rel="noopener">Upstream MIT kit</a></div></div></footer>
+</div>
+</body>
+</html>

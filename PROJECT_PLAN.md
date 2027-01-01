@@ -1,3 +1,9 @@
+## v0.1 implementation status — January 1, 2027
+
+The isolated Windows-first implementation lives in `dashboard/homelab/` and `homelab-runtime/`, with the upstream Classic/Aurora/Light pages and workflow examples preserved. See [HOMELAB.md](HOMELAB.md) for current functionality, open checks and launcher. This implementation branch explicitly does not deploy or execute the original reference stack. The prior plan below is retained for context; newer implementation notes supersede its pre-implementation status. Live Windows collection, service endpoint verification and desktop/mobile browser review are still pending. Backend unit tests and JS syntax checks have passed; the local Chromium binary was unavailable in the development environment.
+
+---
+
 # Rob Holdings homelab dashboard project plan
 
 ## Audit scope

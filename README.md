@@ -1,3 +1,9 @@
+# HomeLab — RobHoldings (v0.1 development)
+
+This fork now has a separate Windows-first, loopback-only HomeLab implementation. See [HOMELAB.md](HOMELAB.md) for the local launcher, optional offline preview, configuration and verification status. The original MIT starter kit remains below and in its original paths as a reference; its upstream setup is not required for v0.1.
+
+---
+
 # Homelab Dashboard — Starter Kit
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-00eaff)

@@ -1,0 +1,337 @@
+{
+  "version": "0.1.0",
+  "mode": "demo",
+  "observed_at": "2026-01-01T12:06:00+00:00",
+  "interval_seconds": 15,
+  "host_label": "Example Windows host",
+  "collector_error": null,
+  "system": {
+    "cpu_percent": 24,
+    "cpu_name": "Example 16-core processor",
+    "memory": {
+      "total_bytes": 64000000000,
+      "used_bytes": 28000000000
+    },
+    "gpu": {
+      "name": "Example GPU",
+      "utilization": 12,
+      "temperature_c": 42,
+      "used_mib": 2048,
+      "total_mib": 16384
+    },
+    "volumes": [
+      {
+        "name": "C:",
+        "total_bytes": 2000000000000,
+        "free_bytes": 810000000000
+      },
+      {
+        "name": "D:",
+        "total_bytes": 2000000000000,
+        "free_bytes": 1200000000000
+      },
+      {
+        "name": "E:",
+        "total_bytes": 2000000000000,
+        "free_bytes": 510000000000
+      },
+      {
+        "name": "F:",
+        "total_bytes": 2000000000000,
+        "free_bytes": 1450000000000
+      }
+    ]
+  },
+  "network": {
+    "interface": "Example Ethernet",
+    "candidates": [
+      "Example Ethernet"
+    ],
+    "rx_mbps": 18.4,
+    "tx_mbps": 2.7,
+    "inventory": {
+      "isp": "Example ISP",
+      "access_equipment": "Building gateway",
+      "router_model": "Example Wi-Fi router",
+      "router_firmware": null,
+      "cgnat": "Possible; verify",
+      "wan_address_type": null,
+      "tailscale": "Example private VPN",
+      "vpn": null,
+      "tunnel": null
+    }
+  },
+  "history": [
+    {
+      "at": "2026-01-01T12:00:00+00:00",
+      "cpu": 24,
+      "ram": 43,
+      "gpu": 18
+    },
+    {
+      "at": "2026-01-01T12:00:15+00:00",
+      "cpu": 28,
+      "ram": 44,
+      "gpu": 18
+    },
+    {
+      "at": "2026-01-01T12:00:30+00:00",
+      "cpu": 30,
+      "ram": 44,
+      "gpu": 17
+    },
+    {
+      "at": "2026-01-01T12:00:45+00:00",
+      "cpu": 30,
+      "ram": 45,
+      "gpu": 16
+    },
+    {
+      "at": "2026-01-01T12:01:00+00:00",
+      "cpu": 30,
+      "ram": 45,
+      "gpu": 14
+    },
+    {
+      "at": "2026-01-01T12:01:15+00:00",
+      "cpu": 28,
+      "ram": 46,
+      "gpu": 13
+    },
+    {
+      "at": "2026-01-01T12:01:30+00:00",
+      "cpu": 26,
+      "ram": 46,
+      "gpu": 11
+    },
+    {
+      "at": "2026-01-01T12:01:45+00:00",
+      "cpu": 24,
+      "ram": 46,
+      "gpu": 9
+    },
+    {
+      "at": "2026-01-01T12:02:00+00:00",
+      "cpu": 22,
+      "ram": 46,
+      "gpu": 7
+    },
+    {
+      "at": "2026-01-01T12:02:15+00:00",
+      "cpu": 20,
+      "ram": 46,
+      "gpu": 5
+    },
+    {
+      "at": "2026-01-01T12:02:30+00:00",
+      "cpu": 18,
+      "ram": 46,
+      "gpu": 4
+    },
+    {
+      "at": "2026-01-01T12:02:45+00:00",
+      "cpu": 16,
+      "ram": 45,
+      "gpu": 3
+    },
+    {
+      "at": "2026-01-01T12:03:00+00:00",
+      "cpu": 14,
+      "ram": 45,
+      "gpu": 2
+    },
+    {
+      "at": "2026-01-01T12:03:15+00:00",
+      "cpu": 12,
+      "ram": 45,
+      "gpu": 2
+    },
+    {
+      "at": "2026-01-01T12:03:30+00:00",
+      "cpu": 10,
+      "ram": 44,
+      "gpu": 3
+    },
+    {
+      "at": "2026-01-01T12:03:45+00:00",
+      "cpu": 8,
+      "ram": 43,
+      "gpu": 3
+    },
+    {
+      "at": "2026-01-01T12:04:00+00:00",
+      "cpu": 8,
+      "ram": 43,
+      "gpu": 5
+    },
+    {
+      "at": "2026-01-01T12:04:15+00:00",
+      "cpu": 8,
+      "ram": 42,
+      "gpu": 6
+    },
+    {
+      "at": "2026-01-01T12:04:30+00:00",
+      "cpu": 11,
+      "ram": 42,
+      "gpu": 8
+    },
+    {
+      "at": "2026-01-01T12:04:45+00:00",
+      "cpu": 15,
+      "ram": 41,
+      "gpu": 10
+    },
+    {
+      "at": "2026-01-01T12:05:00+00:00",
+      "cpu": 20,
+      "ram": 41,
+      "gpu": 12
+    },
+    {
+      "at": "2026-01-01T12:05:15+00:00",
+      "cpu": 25,
+      "ram": 40,
+      "gpu": 14
+    },
+    {
+      "at": "2026-01-01T12:05:30+00:00",
+      "cpu": 30,
+      "ram": 40,
+      "gpu": 16
+    },
+    {
+      "at": "2026-01-01T12:05:45+00:00",
+      "cpu": 34,
+      "ram": 40,
+      "gpu": 17
+    },
+    {
+      "at": "2026-01-01T12:06:00+00:00",
+      "cpu": 24,
+      "ram": 44,
+      "gpu": 12
+    }
+  ],
+  "services": [
+    {
+      "name": "Media server",
+      "status": "healthy",
+      "method": "HTTP GET",
+      "scope": "Local",
+      "latency_ms": 18,
+      "checked_at": "2026-01-01T12:06:00+00:00"
+    },
+    {
+      "name": "Reverse proxy",
+      "status": "healthy",
+      "method": "HTTP GET",
+      "scope": "Local",
+      "latency_ms": 8,
+      "checked_at": "2026-01-01T12:06:00+00:00"
+    },
+    {
+      "name": "Game server",
+      "status": "unreachable",
+      "method": "TCP connect",
+      "scope": "Local",
+      "latency_ms": 2001,
+      "checked_at": "2026-01-01T12:06:00+00:00"
+    },
+    {
+      "name": "Game streaming",
+      "status": "healthy",
+      "method": "TCP connect",
+      "scope": "Local",
+      "latency_ms": 5,
+      "checked_at": "2026-01-01T12:06:00+00:00"
+    },
+    {
+      "name": "Private VPN",
+      "status": "unconfigured",
+      "method": "No endpoint",
+      "scope": "Local",
+      "latency_ms": null,
+      "checked_at": null
+    },
+    {
+      "name": "Containers",
+      "status": "unconfigured",
+      "method": "No endpoint",
+      "scope": "Local",
+      "latency_ms": null,
+      "checked_at": null
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-01-01T12:06:00+00:00",
+      "service": "Game server",
+      "before": "healthy",
+      "after": "unreachable"
+    },
+    {
+      "at": "2026-01-01T12:01:30+00:00",
+      "service": "Media server",
+      "before": "unreachable",
+      "after": "healthy"
+    }
+  ],
+  "traffic": {
+    "source": "Synthetic firewall-event fixture",
+    "observations": [
+      {
+        "region": "Western Europe",
+        "source": "Demo firewall",
+        "kind": "Illustrative blocked connection",
+        "from": [
+          3,
+          48
+        ],
+        "to": [
+          -97,
+          38
+        ]
+      },
+      {
+        "region": "Eastern Asia",
+        "source": "Demo firewall",
+        "kind": "Illustrative blocked connection",
+        "from": [
+          135,
+          35
+        ],
+        "to": [
+          -97,
+          38
+        ]
+      },
+      {
+        "region": "South America",
+        "source": "Demo firewall",
+        "kind": "Illustrative blocked connection",
+        "from": [
+          -52,
+          -18
+        ],
+        "to": [
+          -97,
+          38
+        ]
+      },
+      {
+        "region": "North America",
+        "source": "Demo firewall",
+        "kind": "Illustrative blocked connection",
+        "from": [
+          -123,
+          48
+        ],
+        "to": [
+          -97,
+          38
+        ]
+      }
+    ]
+  }
+}
