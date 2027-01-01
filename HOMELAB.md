@@ -60,6 +60,12 @@ The command-center pass builds an immersive but original visual hierarchy using 
 3. Configure one service at a time from verified endpoints. Test outage and recovery.
 4. Fill network inventory, distinguish local from independent remote reachability under CGNAT, then determine whether the router exposes a useful read-only interface.
 5. Integrate real DNS or firewall event source only if available; design safe retention, provenance and location resolution.
-6. Consider private Tailscale access/authentication, alerting, Docker/Kuma/n8n/AI reports only after core measurements work.
+6. Verify responsive mobile UX and private tailnet access as v0.1 acceptance requirements (see below). Add alerting, Docker/Kuma/n8n/AI reports after core measurements work.
+
+## Mobile and private access — v0.1 acceptance requirements
+
+- One responsive web frontend, not a dedicated mobile app. At 375–430 CSS px portrait widths, cards stack in useful priority order; no horizontal page scroll, clipped metrics, tiny controls or hover-only interactions. Charts and topology fit their container; secondary telemetry can collapse. Verify Safari on an actual iPhone, landscape orientation, and desktop/laptop browsers; retain reduced-motion support.
+- Keep the local collector/API on loopback. Evaluate a private Tailscale Serve HTTPS reverse proxy, subject to local version and access-policy verification; restrict access to authorized tailnet devices/users. No Funnel, public route, WAN port forwarding, or unrestricted LAN binding. Test from iPhone and laptop, including over cellular with Tailscale, and verify non-tailnet access is rejected. Document actual URL and settings locally only. No live Tailscale changes are implied by this plan.
+- Traffic/spam monitoring and crawler analytics are HomeLab features, not separate apps. Start with verified host/router/DNS or authorized web access logs; distinguish crawler identity confidence, traffic sources, and actual confirmed blocks. Aggregate rather than expose raw identifiers; no fabricated threat events. Implement later after real sources and retention boundaries are verified.
 
 No public dashboard, firewall/router changes, DNS changes, service migration or active external discovery are part of this version.
