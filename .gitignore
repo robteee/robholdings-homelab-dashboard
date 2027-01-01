@@ -41,3 +41,8 @@ Thumbs.db
 .idea/
 .vscode/
 node_modules/
+
+# HomeLab local runtime state and generated preview
+/homelab-runtime/local/
+__pycache__/
+*.py[cod]

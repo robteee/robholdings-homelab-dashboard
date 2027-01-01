@@ -45,3 +45,8 @@ For authorized interface work, follow the approved RobHoldings brand kit and int
 - [Open UI](https://github.com/21ar/open-ui): interaction and motion inspiration; adapt useful patterns to our own design rather than copying proprietary interfaces or assets.
 
 Preserve existing features, approved branding, privacy/security, and project-specific constraints. Use clear hierarchy, consistent type and spacing, purposeful motion, useful states, accessible contrast, keyboard/touch support where relevant, and reduced-motion support. Avoid generic decorative UI and unnecessary framework or dependency changes. Audit first, propose substantial redesigns for approval, implement incrementally, and provide a working preview plus functional/visual verification before release; disclose anything untested. Use sanitized or synthetic preview data. Do not install external skills or execute third-party scripts automatically. These references do not authorize a redesign or override existing milestones and instructions.
+
+
+## v0.1 implementation branch
+
+`dashboard/homelab/` is the active Windows-first interface; `homelab-runtime/` provides the localhost server and native read-only Windows collector. Read `HOMELAB.md` for launch, tests, safety boundaries and open work. The original starter kit remains reference-only, including existing themes and workflows. Keep local config and SQLite under ignored `homelab-runtime/local/`; do not commit actual network identifiers or credentials. Do not expose the localhost API, execute upstream workflow exports, or claim actual router/traffic telemetry without a verified adapter. The new preview is synthetic and separate from live observations.
