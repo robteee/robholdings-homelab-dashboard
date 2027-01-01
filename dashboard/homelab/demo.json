@@ -40,7 +40,8 @@
         "total_bytes": 2000000000000,
         "free_bytes": 1450000000000
       }
-    ]
+    ],
+    "uptime_seconds": 196732
   },
   "network": {
     "interface": "Example Ethernet",
@@ -58,7 +59,12 @@
       "wan_address_type": null,
       "tailscale": "Example private VPN",
       "vpn": null,
-      "tunnel": null
+      "tunnel": null,
+      "router_revision": null,
+      "router_telemetry": null,
+      "dns_source": null,
+      "firewall_source": null,
+      "dns_resolver": null
     }
   },
   "history": [
@@ -215,7 +221,7 @@
   ],
   "services": [
     {
-      "name": "Media server",
+      "name": "Jellyfin",
       "status": "healthy",
       "method": "HTTP GET",
       "scope": "Local",
@@ -223,7 +229,7 @@
       "checked_at": "2026-01-01T12:06:00+00:00"
     },
     {
-      "name": "Reverse proxy",
+      "name": "Caddy",
       "status": "healthy",
       "method": "HTTP GET",
       "scope": "Local",
@@ -231,7 +237,7 @@
       "checked_at": "2026-01-01T12:06:00+00:00"
     },
     {
-      "name": "Game server",
+      "name": "Minecraft",
       "status": "unreachable",
       "method": "TCP connect",
       "scope": "Local",
@@ -239,7 +245,7 @@
       "checked_at": "2026-01-01T12:06:00+00:00"
     },
     {
-      "name": "Game streaming",
+      "name": "Sunshine",
       "status": "healthy",
       "method": "TCP connect",
       "scope": "Local",
@@ -247,7 +253,7 @@
       "checked_at": "2026-01-01T12:06:00+00:00"
     },
     {
-      "name": "Private VPN",
+      "name": "Tailscale",
       "status": "unconfigured",
       "method": "No endpoint",
       "scope": "Local",
@@ -255,7 +261,15 @@
       "checked_at": null
     },
     {
-      "name": "Containers",
+      "name": "Docker",
+      "status": "unconfigured",
+      "method": "No endpoint",
+      "scope": "Local",
+      "latency_ms": null,
+      "checked_at": null
+    },
+    {
+      "name": "qBittorrent",
       "status": "unconfigured",
       "method": "No endpoint",
       "scope": "Local",
@@ -266,13 +280,13 @@
   "events": [
     {
       "at": "2026-01-01T12:06:00+00:00",
-      "service": "Game server",
+      "service": "Minecraft",
       "before": "healthy",
       "after": "unreachable"
     },
     {
       "at": "2026-01-01T12:01:30+00:00",
-      "service": "Media server",
+      "service": "Jellyfin",
       "before": "unreachable",
       "after": "healthy"
     }

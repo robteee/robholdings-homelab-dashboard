@@ -13,6 +13,8 @@ For development or another platform, `python homelab-runtime/server.py --demo --
 ## What is implemented
 
 - A branded, responsive overview, services, network inventory, traffic globe, activity and setup views, with canonical HomeLab assets from `robholdings-brand`.
+- Persistent, collapsible instrumentation strip across every view: utilization rings for CPU/RAM/GPU/VRAM, GPU temperature, host network rates and uptime. Uptime comes from the Windows OS boot timestamp; missing values remain unavailable.
+- Actionable Setup checklist grouped by first run, service endpoints, network inventory and later integrations. Each task states what to confirm, where to find it, which local config field is relevant, and the current observation or inventory status. Preview statuses are examples, not verified completion.
 - One cached read-only observation every 15 seconds by default: Windows CPU and RAM, fixed-volume capacity, NVIDIA GPU utilization, temperature and VRAM (when `nvidia-smi` is available), and receive/transmit rate from one physical adapter. If more than one active adapter exists, choose by name in the local config. No sum of physical and tunnel traffic.
 - Optional local HTTP GET / TCP connect health checks with explicit scope and timing; no automatic port probing, sign-in, remote reachability or vendor administrative API. HTTP accepts a 2xx response without following redirects; TCP confirms a reachable socket, not application health.
 - Last-observed timestamps, unavailable and stale states, non-overlapping polling, a recent in-memory trend (up to 120 readings) with gaps for missing data, and bounded SQLite service transitions (30 days, at most 2,000 rows; newest 100 shown). Initial observations and unconfigured services are not outages.
@@ -32,7 +34,7 @@ Example checks (illustrative ports only; confirm on the actual machine before en
 ```
 
 - Set host label and which active physical interface to measure. The observed NIC candidates appear under Network.
-- Confirm ISP/access equipment, router revision/firmware, CGNAT and WAN address **type** (do not enter actual public/private addresses in inventory text), and the roles of Tailscale, VPN and tunnel. The topology is documented inventory, not automatically discovered or a verified dependency graph.
+- Confirm ISP/access equipment, router model/revision/firmware, DNS resolver, CGNAT and WAN address **type** (do not enter actual public/private addresses in inventory text), and the roles of Tailscale, VPN and tunnel. The topology is documented inventory, not automatically discovered or a verified dependency graph.
 - Confirm services, loopback addresses, ports and safe health routes. No checks enabled by default. Never enter credentials or sensitive URL parameters; this version deliberately does not support them.
 - Confirm backup targets separately. Disk capacity is not SMART health, backup success, or physical-disk mapping.
 - Measure native collector overhead during idle, gaming and media playback. Windows PowerShell policies, NVIDIA tooling and adapter selection need onsite validation.
@@ -42,8 +44,13 @@ Example checks (illustrative ports only; confirm on the actual machine before en
 
 - `python -m unittest discover -s tests -v`: config validation, no configured default endpoints, NIC rate/reset handling, persisted transitions, loopback TCP availability, read-only web boundary and resource allowlist.
 - `node --check dashboard/homelab/app.js`: JS syntax.
+- `node tests/frontend_smoke.cjs`: synthetic fixture rendering, setup details and instrumentation strip (mock DOM, not a browser).
 - Optional browser smoke test: run the demo server, install Playwright and a compatible Chromium in a test environment, set `CHROMIUM_PATH` if necessary, run `python tests/browser_smoke.py`. Test-only tooling is not a runtime dependency.
 - Actual Windows telemetry, execution-policy compatibility, local service endpoints, browser rendering and native launcher still require verification. No Windows installation or production deployment is claimed.
+
+## UI roadmap
+
+The current draft adds compact circular telemetry gauges and one persistent instrumentation strip. Next, after actual Windows measurements are verified, explore a distinct immersive command-center view for device/service relationships, compact versus immersive layouts, and data-driven motion. Do not invent live activity, loaded AI models, or connections. Keep the existing accessible, practical overview as the default; respect reduced motion.
 
 ## Next milestone
 

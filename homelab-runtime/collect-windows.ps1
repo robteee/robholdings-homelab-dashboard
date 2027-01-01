@@ -7,6 +7,11 @@ function Read-Safely([scriptblock]$Read) {
 }
 $cpu = Read-Safely { (Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'").PercentProcessorTime }
 $os = Read-Safely { Get-CimInstance Win32_OperatingSystem }
+$uptime = Read-Safely {
+    if ($os -and $os.LastBootUpTime) {
+        [long][Math]::Max(0, ((Get-Date) - $os.LastBootUpTime).TotalSeconds)
+    }
+}
 $cpuName = Read-Safely { (Get-CimInstance Win32_Processor | Select-Object -First 1).Name }
 $memory = if ($os -and $os.TotalVisibleMemorySize -gt 0) {
     @{total_bytes = [long]$os.TotalVisibleMemorySize * 1024; used_bytes = [long]($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) * 1024}
@@ -32,4 +37,4 @@ $gpu = Read-Safely {
     if ($fields.Count -ne 5) { throw 'Unexpected GPU reading' }
     @{name=$fields[0]; utilization=Number-OrNull $fields[1]; temperature_c=Number-OrNull $fields[2]; used_mib=Number-OrNull $fields[3]; total_mib=Number-OrNull $fields[4]}
 }
-@{cpu_percent=$cpu; cpu_name=$cpuName; memory=$memory; volumes=@($volumes | Where-Object { $_ }); adapters=@($adapters | Where-Object { $_ }); gpu=$gpu} | ConvertTo-Json -Depth 5 -Compress
+@{cpu_percent=$cpu; cpu_name=$cpuName; uptime_seconds=$uptime; memory=$memory; volumes=@($volumes | Where-Object { $_ }); adapters=@($adapters | Where-Object { $_ }); gpu=$gpu} | ConvertTo-Json -Depth 5 -Compress

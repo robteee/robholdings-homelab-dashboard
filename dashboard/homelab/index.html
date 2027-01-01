@@ -32,6 +32,10 @@
     <div class="crumb"><span>HomeLab</span><span aria-hidden="true">/</span><strong id="crumb">Overview</strong></div>
     <div class="top-actions"><span id="mode" class="pill muted">Connecting</span><button id="refresh" type="button" class="btn">↻ <span>Refresh</span></button><a id="mode-link" class="btn" href="?demo=1#overview">Preview</a></div>
   </header>
+  <section class="telemetry-strip" aria-label="Host telemetry">
+    <div class="telemetry-head"><span class="dot" id="telemetry-dot"></span><strong>Host telemetry</strong><span id="telemetry-state">Waiting for data</span><button class="btn" id="telemetry-toggle" type="button" aria-expanded="true" aria-controls="telemetry-content">Hide</button></div>
+    <div id="telemetry-content" class="telemetry-content"></div>
+  </section>
   <main id="main" tabindex="-1">
     <div id="notice" class="notice" role="status" hidden></div>
     <section class="view" id="view-overview">
@@ -62,9 +66,11 @@
       <section class="panel"><div class="panel-head"><h2>Recent events</h2><span class="pill muted">Up to 30 days</span></div><div id="events"></div></section>
     </section>
     <section class="view" id="view-setup" hidden>
-      <div class="page-head"><div><h1>Setup</h1><p class="subtle">Complete the private configuration on the monitoring host.</p></div></div>
-      <section class="panel"><div class="panel-head"><h2>Configuration checklist</h2></div><div id="setup-items"></div></section>
-      <section class="panel setup-help"><h2>Configuration file</h2><p>Copy <code>homelab-runtime/config.example.json</code> to <code>homelab-runtime/local/config.json</code>, fill in only confirmed details, then restart HomeLab. The local folder is ignored by Git and never served to the browser.</p><p>Run <code>Start HomeLab.cmd</code> on Windows or see <code>HOMELAB.md</code>. The server binds to localhost; no changes to your router, DNS, VPN or existing services are necessary.</p><p><a href="?demo=1#overview" class="text-link">Open synthetic preview →</a></p></section>
+      <div class="page-head"><div><h1>Setup checklist</h1><p class="subtle">Work through these in order. Live metrics do not depend on router or ISP details.</p></div><div class="last"><span>Setup status</span><strong id="setup-progress">Not assessed</strong></div></div>
+      <section class="panel setup-intro"><h2>Start here</h2><ol><li>Double-click <code>Start HomeLab.cmd</code> on BobbyOS (Python 3.10+ required).</li><li>Check the first group below. Wait for two observations before assessing network throughput.</li><li>Open the private <code>homelab-runtime/local/config.json</code> file; it is created automatically on first live start. Add only confirmed values and restart.</li></ol><p class="footnote">Never paste credentials, actual WAN/LAN addresses, tokens, router screenshots containing sensitive values, or VPN keys into GitHub. No router, DNS or firewall changes are needed to start.</p></section>
+      <nav class="setup-jumps" aria-label="Jump to checklist group"><button class="btn" type="button" id="setup-jump-first">First run</button><button class="btn" type="button" id="setup-jump-services">Services</button><button class="btn" type="button" id="setup-jump-network">Network</button><button class="btn" type="button" id="setup-jump-later">Later integrations</button></nav>
+      <div id="setup-items" class="setup-groups"></div>
+      <section class="panel setup-help"><h2>How to configure a service</h2><p>Replace an existing service's <code>check: null</code> with a verified read-only local check. These ports are illustrative, not confirmed settings.</p><pre><code>{"name":"Example web service","check":{"type":"http","url":"http://127.0.0.1:8096/health"}}</code></pre><pre><code>{"name":"Example TCP service","check":{"type":"tcp","host":"127.0.0.1","port":25565}}</code></pre><p>HTTP verifies a successful response; TCP only verifies a listening socket. Leave a service unconfigured if it has no appropriate loopback endpoint. Restart after changing the config. <a href="?demo=1#overview" class="text-link">Open synthetic preview →</a></p></section>
     </section>
   </main>
   <footer class="rh-footer"><div class="rh-footer__inner"><p>© <span id="year">2027</span> Rob Holdings</p><div class="rh-footer__links"><a href="https://www.robholdings.com/">A RobHoldings project</a><a href="https://github.com/Playback71/homelab-dashboard-starter-kit" target="_blank" rel="noopener">Upstream MIT kit</a></div></div></footer>

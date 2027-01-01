@@ -11,8 +11,13 @@ with sync_playwright() as p:
     errors=[]
     page.on("pageerror",lambda error: errors.append(str(error)))
     page.goto(base)
-    page.get_by_text("24%",exact=True).wait_for()
+    page.locator("#metrics").get_by_text("24%",exact=True).wait_for()
     assert "Synthetic preview" in page.locator("#mode").inner_text()
+    assert page.locator("#telemetry-content").is_visible()
+    page.locator("#telemetry-toggle").click()
+    assert not page.locator("#telemetry-content").is_visible()
+    page.locator("#telemetry-toggle").click()
+    assert page.locator("#telemetry-content").is_visible()
     page.screenshot(path=str(out/"overview.png"),full_page=True)
     for view in ("services","network","traffic","activity","setup"):
         page.locator(f'[data-view="{view}"]').click()
@@ -22,7 +27,10 @@ with sync_playwright() as p:
             page.locator("#service-filter").select_option("unreachable")
             assert page.locator("tbody tr").count()==1
             page.locator("#service-filter").select_option("all")
-            assert page.locator("tbody tr").count()==6
+            assert page.locator("tbody tr").count()==7
+        if view=="setup":
+            assert page.get_by_text("CGNAT status",exact=True).is_visible()
+            assert page.get_by_text("LAN addressing",exact=True).is_visible()
         if view=="traffic":
             page.locator("#globe svg").wait_for()
             start=page.locator("#globe svg path").nth(1).get_attribute("d")
@@ -35,7 +43,7 @@ with sync_playwright() as p:
     assert not errors,errors
     mobile=browser.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True,device_scale_factor=1)
     mobile.goto(base)
-    mobile.get_by_text("24%",exact=True).wait_for()
+    mobile.locator("#metrics").get_by_text("24%",exact=True).wait_for()
     assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
     mobile.screenshot(path=str(out/"mobile.png"),full_page=True)
     mobile.locator('[data-view="network"]').click()

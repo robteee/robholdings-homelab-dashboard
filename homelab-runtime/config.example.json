@@ -11,14 +11,41 @@
     "wan_address_type": null,
     "tailscale": null,
     "vpn": null,
-    "tunnel": null
+    "tunnel": null,
+    "router_revision": null,
+    "router_telemetry": null,
+    "dns_source": null,
+    "firewall_source": null,
+    "dns_resolver": null
   },
   "services": [
-    {"name":"Jellyfin","check":null},
-    {"name":"Caddy","check":null},
-    {"name":"Minecraft","check":null},
-    {"name":"Sunshine","check":null},
-    {"name":"Tailscale","check":null},
-    {"name":"Docker","check":null}
+    {
+      "name": "Jellyfin",
+      "check": null
+    },
+    {
+      "name": "Caddy",
+      "check": null
+    },
+    {
+      "name": "Minecraft",
+      "check": null
+    },
+    {
+      "name": "Sunshine",
+      "check": null
+    },
+    {
+      "name": "Tailscale",
+      "check": null
+    },
+    {
+      "name": "Docker",
+      "check": null
+    },
+    {
+      "name": "qBittorrent",
+      "check": null
+    }
   ]
 }

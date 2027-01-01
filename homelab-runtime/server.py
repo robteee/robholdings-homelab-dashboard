@@ -26,7 +26,8 @@ WEB = ROOT.parent / "dashboard"
 LOCAL = ROOT / "local"
 VERSION = "0.1.0"
 NETWORK_KEYS = ("isp", "access_equipment", "router_model", "router_firmware",
-                "cgnat", "wan_address_type", "tailscale", "vpn", "tunnel")
+                "cgnat", "wan_address_type", "tailscale", "vpn", "tunnel",
+                "router_revision", "router_telemetry", "dns_source", "firewall_source", "dns_resolver")
 ASSETS = {
     "/dashboard/homelab/" : "homelab/index.html",
     "/dashboard/homelab/index.html": "homelab/index.html",
@@ -245,6 +246,7 @@ class Collector:
                 snapshot = self.base()
                 snapshot.update(observed_at=at, collector_error=error, event_error=event_error,
                                 system={"cpu_percent": raw.get("cpu_percent"), "cpu_name": raw.get("cpu_name"),
+                                        "uptime_seconds": raw.get("uptime_seconds"),
                                         "memory": memory, "gpu": gpu, "volumes": raw.get("volumes") or []},
                                 network={**net, "inventory": self.config.get("network", {})},
                                 services=services, events=events, history=list(self.history))

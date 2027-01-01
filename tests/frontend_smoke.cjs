@@ -20,12 +20,20 @@ const context = vm.createContext({
 vm.runInContext(src,context);
 assert.match(get("mode").textContent,/Synthetic preview/);
 assert.match(get("metrics").innerHTML,/24%/);
-assert.match(get("service-table").innerHTML,/Media server/);
+assert.match(get("service-table").innerHTML,/Jellyfin/);
 assert.match(get("traffic-list").innerHTML,/Demo firewall/);
 assert.match(get("notice").textContent,/not your actual network/);
+assert.match(get("telemetry-content").innerHTML,/Host uptime/);
+assert.match(get("telemetry-content").innerHTML,/VRAM/);
+assert.match(get("telemetry-state").textContent,/Synthetic/);
+assert.match(get("setup-items").innerHTML,/LAN addressing/);
+assert.match(get("setup-items").innerHTML,/CGNAT status/);
+assert.match(get("setup-items").innerHTML,/router_revision/);
+assert.match(get("setup-items").innerHTML,/DNS resolver/);
+assert.match(get("setup-progress").textContent,/Preview only/);
 get("service-filter").value="unreachable"; vm.runInContext("renderServices()",context);
-assert.match(get("service-table").innerHTML,/Game server/);
-assert.doesNotMatch(get("service-table").innerHTML,/Media server/);
+assert.match(get("service-table").innerHTML,/Minecraft/);
+assert.doesNotMatch(get("service-table").innerHTML,/Jellyfin/);
 for (const name of ["overview","services","network","traffic","activity","setup"]){
     context.location.hash="#"+name;
     vm.runInContext("route()",context);
